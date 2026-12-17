@@ -49,9 +49,59 @@ body{font-family:'Segoe UI',Tahoma,Geneva,sans-serif;background:#f4f3ef;color:#1
 .report-q{background:#fff;border:1px solid #e0ddd5;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1rem}
 .r-text{background:#f8f7f3;border-left:3px solid #1D9E75;border-radius:0 8px 8px 0;padding:.75rem 1rem;font-size:14px;line-height:1.8;margin-bottom:.75rem}
 .btn-back{padding:8px 16px;border-radius:8px;border:1px solid #0F6E56;background:#fff;color:#0F6E56;cursor:pointer;font-size:14px;font-weight:600;margin-bottom:1rem}
+
+.mli-vc{position:fixed;top:10px;left:50%;right:auto;transform:translateX(-50%);z-index:10000;display:flex;align-items:center;gap:.4rem;background:#fff;border:1px solid #d0cdc5;border-radius:22px;padding:.3rem .45rem .3rem .6rem;box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:inherit}
+.mli-vc button{border:1.5px solid #B5DCCB;background:#fff;color:#0F6E56;font-weight:800;cursor:pointer;font-family:inherit;line-height:1;transition:all .15s}
+.mli-vc .z{width:26px;height:26px;border-radius:50%;font-size:1.05rem;padding:0;display:flex;align-items:center;justify-content:center}
+.mli-vc .z:hover,.mli-vc .f:hover{background:#0F6E56;color:#fff;border-color:#0F6E56}
+.mli-vc input[type=range]{-webkit-appearance:none;appearance:none;width:84px;height:4px;border-radius:2px;background:#D3EBE1;outline:none;cursor:pointer}
+.mli-vc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#0F6E56;cursor:pointer}
+.mli-vc input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#0F6E56;cursor:pointer;border:none}
+.mli-vc .lbl{font-size:.75rem;font-weight:700;color:#777;min-width:38px;text-align:center}
+.mli-vc .f{padding:.38rem .85rem;border-radius:16px;font-size:.8rem;white-space:nowrap;margin-left:.2rem}
+@media(max-width:720px){.mli-vc input[type=range]{width:54px}.mli-vc .f span{display:none}}
+body{padding-top:62px!important}
+@media print{.mli-vc{display:none!important}body{padding-top:0!important}}
 </style>
 </head>
 <body>
+<div class="mli-vc" id="mliVC">
+  <button type="button" class="z" onclick="mliZoomStep(-10)" title="Réduire (Ctrl −)">−</button>
+  <input type="range" id="mliZoom" min="60" max="200" step="5" value="100" oninput="mliZoom(this.value)" title="Taille du texte">
+  <button type="button" class="z" onclick="mliZoomStep(10)" title="Agrandir (Ctrl +)">+</button>
+  <span class="lbl" id="mliZoomLbl">100%</span>
+  <button type="button" class="f" id="mliFs" onclick="mliToggleFS()" title="Plein écran (touche F)">⛶ <span>Plein écran</span></button>
+</div>
+<script>
+(function(){
+  var KEY='mli_ce_zoom';
+  function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement;}
+  window.mliToggleFS=function(){
+    if(!fsEl()){var el=document.documentElement;var r=(el.requestFullscreen||el.webkitRequestFullscreen);if(r){try{var p=r.call(el);if(p&&p.catch)p.catch(function(){});}catch(e){}}}
+    else{var x=(document.exitFullscreen||document.webkitExitFullscreen);if(x){try{var q=x.call(document);if(q&&q.catch)q.catch(function(){});}catch(e){}}}
+  };
+  function upd(){var b=document.getElementById('mliFs');if(b)b.innerHTML=fsEl()?'✕ <span>Quitter</span>':'⛶ <span>Plein écran</span>';}
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);
+  window.mliZoom=function(v){
+    v=Math.max(60,Math.min(200,parseInt(v)||100));
+    var a=document.getElementById('app')||document.querySelector('.wrap');if(a)a.style.zoom=v/100;
+    var r=document.getElementById('mliZoom');if(r)r.value=v;
+    var l=document.getElementById('mliZoomLbl');if(l)l.textContent=v+'%';
+    try{localStorage.setItem(KEY,v);}catch(e){}
+  };
+  window.mliZoomStep=function(d){var r=document.getElementById('mliZoom');mliZoom((r?parseInt(r.value):100)+d);};
+  document.addEventListener('keydown',function(e){
+    var t=e.target&&e.target.tagName;var typing=t==='INPUT'&&e.target.type!=='range'||t==='TEXTAREA'||(e.target&&e.target.isContentEditable);
+    if(e.ctrlKey||e.metaKey){
+      if(e.key==='='||e.key==='+'){e.preventDefault();mliZoomStep(10);}
+      else if(e.key==='-'){e.preventDefault();mliZoomStep(-10);}
+      else if(e.key==='0'){e.preventDefault();mliZoom(100);}
+    }else if(!typing&&!e.altKey&&(e.key==='f'||e.key==='F')){e.preventDefault();mliToggleFS();}
+  });
+  function init(){var v=100;try{v=parseInt(localStorage.getItem(KEY))||100;}catch(e){}mliZoom(v);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 <div id="app"><div id="view"></div></div>
 <script type="application/json" id="qdata">
 [
